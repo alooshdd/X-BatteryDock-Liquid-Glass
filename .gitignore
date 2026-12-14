@@ -1,0 +1,8 @@
+*.exe
+*.ini
+*.ini.bak
+*.png
+*.log
+*report*.txt
+stdout.txt
+stderr.txt

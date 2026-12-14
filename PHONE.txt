@@ -1,0 +1,132 @@
+﻿PHONE.txt - نسبة بطارية الموبايل (Android) على BatteryDock عن طريق واي فاي البيت
+==================================================================================
+
+الفكرة
+  MacroDroid على الموبايل بيبعت نسبة البطارية للكمبيوتر على شبكة البيت (Wi-Fi)،
+  وBatteryDock بيعرضها في نفس خانة الموبايل (اكتب اسمه في "Device name to match") اللي على شريط المهام (مش خانة جديدة).
+  - لو البلوتوث مقفول الخانة بتفضل ظاهرة بآخر نسبة وصلت.
+  - لو مفيش تحديث بقاله ساعة ونص، الرقم بيبقى باهت (قراءة قديمة).
+  - لو عدّى 24 ساعة من غير تحديث بيظهر "--".
+  - لو الموبايل متوصل بلوتوث وويندوز عارف نسبته، نسبة البلوتوث هي اللي بتظهر.
+  - (اختياري) علامة الشحن ⚡: لو الماكرو بعت إن الموبايل بيشحن، بتظهر على خانة الموبايل
+    (خطوة 2ب تحت). بتختفي لما يبعت إنه مش بيشحن، أو لو بعت من غيرها، أو لو القراءة بقت قديمة (ساعة ونص).
+
+بيانات الكمبيوتر (وقت كتابة الملف ده)
+  عنوان الكمبيوتر على شبكة البيت:  192.168.1.50   (كارت Ethernet)
+  البورت:                            48251
+  العنوان اللي هتكتبه في MacroDroid: http://192.168.1.50:48251/battery
+  الراوتر:                           192.168.1.1
+  عنوان كارت الشبكة (MAC):           AA-BB-CC-DD-EE-FF
+  لو العنوان اتغير، العنوان الحالي مكتوب دايمًا في BatteryDock > General > Phone (home network).
+
+
+1) شغّل الخاصية في BatteryDock (على الكمبيوتر)
+  - دوس على BatteryDock في شريط المهام > تبويب General (عام) > انزل لقسم "Phone (home network)".
+  - شغّل "Phone battery over home network". (الخاصية مقفولة من الأول، ومفيش بورت بيتفتح غير لما تشغّلها.)
+  - أول مرة ممكن يطلعلك شباك Windows Security (جدار الحماية) بيسأل على BatteryDock:
+      علّم على "Private networks" بس، وشيل العلامة من "Public networks"، ودوس "Allow access".
+    BatteryDock نفسه مش بيعمل أي قاعدة في الجدار الناري.
+  - مهم جدًا: شبكة الكمبيوتر دلوقتي متسجلة "Public". خليها "Private":
+      Settings > Network & internet > Ethernet > Network profile type > Private network
+    من غير كده جدار الحماية هيمنع الموبايل حتى لو سمحت لـ Private.
+  - الرمز السري (Secret token): في نفس القسم، دوس "Show" جنب "Secret token".
+    هتلاقي 20 حرف ورقم متقسمين أربعة أربعة. ده اللي هتكتبه في MacroDroid.
+    المسافات مش فارقة، والكابيتال والسمول مش فارقين.
+    - "Copy secret token" بينسخه للحافظة (لو بتنقل نص للموبايل بـ Phone Link مثلًا).
+    - "Copy the MacroDroid address" بينسخ العنوان (من غير الرمز).
+    - "Generate new token" بيعمل رمز جديد، وساعتها لازم تغيّره في MacroDroid كمان.
+  - الرمز ده سر: متبعتهوش لحد، ومتحطهوش أبدًا جوه اللينك (BatteryDock بيرفض أي حاجة في اللينك بعد علامة ?).
+
+
+2) MacroDroid على الموبايل
+  - نزّل MacroDroid من Google Play وافتحه.
+  - "Add Macro" (ماكرو جديد) وسمّيه مثلًا BatteryDock.
+
+  Triggers (إمتى يشتغل):
+    - Battery/Power > Battery Level > Any change   (أي تغيير في النسبة)
+    - (اختياري) Battery/Power > Power Connected/Disconnected   (لما تشحن أو تفصل الشاحن؛ لازمين لعلامة الشحن، شوف 2ب)
+    - (مستحسن) Date/Time > Regular Interval > كل 30 دقيقة
+        عشان الرقم ميبقاش باهت بالليل لما النسبة مش بتتغير. استهلاكه للبطارية تافه.
+
+  Action (يعمل إيه):
+    - دوّر على "HTTP Request" (استخدم البحث في شاشة الأوامر واكتب HTTP).
+      Request method:  POST
+      URL:             http://192.168.1.50:48251/battery
+      Content body:    Content type = text/plain
+                       والمحتوى: دوس زرار الـ Magic text (...) واختار "Battery level"
+                       هيكتب [battery]. لازم المحتوى يبقى الرقم لوحده: من غير % ومن غير أي كلام.
+      Headers:         Add header
+                       Name:  X-BatteryDock-Token
+                       Value: الرمز السري من BatteryDock
+      Timeout:         10 ثواني كفاية.
+    - لو نسختك من MacroDroid مفيهاش Headers، استخدم ده بداله:
+      Content type = application/x-www-form-urlencoded
+      المحتوى:       level=[battery]&token=الرمز_السري
+
+  Constraints (شروط - مستحسن):
+    - Connectivity > WiFi Connected (أو WiFi SSID) > اختار شبكة البيت.
+      عشان ميحاولش يبعت وإنت برة البيت. MacroDroid هيطلب إذن الموقع عشان يعرف اسم الشبكة.
+
+  احفظ الماكرو وجرّبه:
+    - افتح الماكرو > القائمة (⋮) > Test actions (تجربة الأوامر).
+    - في BatteryDock هتلاقي "Last update" اتغيرت، والنسبة ظهرت في خانة الموبايل.
+    - لو MacroDroid قال 401   → الرمز غلط (اكتبه تاني أو انسخه من جديد).
+    - لو قال 400             → المحتوى مش رقم من 0 لـ 100 لوحده.
+    - لو قال timeout أو failed to connect → الكمبيوتر مقفول، أو الشبكة لسه Public، أو جدار الحماية
+      مسمحش، أو العنوان اتغير (راجع خطوة 1 وخطوة 4).
+
+
+2ب) علامة الشحن (اختياري) - تعديل صغير في نفس الماكرو
+  BatteryDock بيعرف إن الموبايل بيشحن من Header زيادة اسمه X-BatteryDock-Charging:
+    1 = بيشحن (تظهر علامة الشحن)،  0 = مش بيشحن.
+  مهم: أي طلب من غير الـ Header ده بيشيل العلامة، فلازم كل HTTP Request في الماكرو يبعته.
+  الخطوات:
+    1. Triggers: ضيف (لو مش موجودين)
+         Battery/Power > Power Connected     (أي نوع شاحن)
+         Battery/Power > Power Disconnected
+       وسيب Battery Level > Any change والـ 30 دقيقة زي ما هم.
+    2. Actions: ضيف Conditions/Loops > If Clause
+         الشرط: Battery/Power > Power Connected > Connected (أي نوع شاحن)
+       وحط الـ HTTP Request بتاعك جوه الـ If، وزوّد عليه Header تاني:
+         Name:  X-BatteryDock-Charging      Value: 1
+    3. ضيف Conditions/Loops > Else، وتحتها HTTP Request تاني بنفس الإعدادات بالظبط
+       (نفس العنوان، نفس المحتوى [battery]، نفس X-BatteryDock-Token) بس:
+         Name:  X-BatteryDock-Charging      Value: 0
+       وبعدين End If.
+    4. احفظ، وجرّب: وصّل الشاحن -> MacroDroid يقول "ok 57 charging" وعلامة الشحن تظهر على خانة الموبايل،
+       افصل الشاحن -> يقول "ok 57" والعلامة تختفي.
+  القيمة لازم تبقى 0 أو 1 بالظبط؛ أي حاجة تانية (On، true، 2...) بترجع 400.
+  لو بتبعت form بدل الـ Header:  level=[battery]&token=الرمز_السري&charging=1  (أو 0).
+  العلامة مش بتتحفظ لو قفلت البرنامج؛ بترجع مع أول تحديث من الموبايل.
+
+
+3) توفير البطارية في سامسونج (عشان MacroDroid ميتقفلش في الخلفية)
+  - Settings > Apps > MacroDroid > Battery > اختار "Unrestricted".
+  - Settings > Battery > Background usage limits:
+      حط MacroDroid في "Never sleeping apps"
+      (أو اقفل "Put unused apps to sleep" خالص).
+  - متعملش Force stop لـ MacroDroid.
+  - لو لسه بيتقفل: في الـ Recent apps دوس على أيقونة MacroDroid > "Keep open" (قفل التطبيق).
+
+
+4) عنوان ثابت للكمبيوتر (مهم)
+  الكمبيوتر واخد 192.168.1.50 أوتوماتيك (DHCP)، يعني ممكن يتغير بعد ما الراوتر يعيد تشغيل،
+  وساعتها MacroDroid هيبعت لعنوان غلط.
+  الأحسن من الراوتر:
+    افتح صفحة الراوتر (غالبًا http://192.168.1.1) > LAN أو DHCP > Address Reservation (حجز عنوان)
+    واربط الـ MAC AA-BB-CC-DD-EE-FF بالعنوان 192.168.1.50.
+  أو من ويندوز نفسه:
+    Settings > Network & internet > Ethernet > IP assignment > Edit > Manual > IPv4 On
+      IP address 192.168.1.50 - Subnet mask 255.255.255.0 - Gateway 192.168.1.1 - DNS 192.168.1.1
+  الموبايل نفسه مش محتاج عنوان ثابت.
+
+
+الأمان (اللي BatteryDock بيعمله)
+  - البورت بيتفتح بس لما الخاصية شغالة، وبيتقفل أول ما تطفيها أو تقفل البرنامج.
+  - بيقبل بس من أجهزة على نفس شبكة البيت (والكمبيوتر نفسه)، وأي حد تاني بيتقفل عليه من غير رد.
+  - لازم الرمز السري في الـ Header أو في المحتوى، وبيترفض لو اتحط في اللينك.
+  - بيقبل رقم صحيح بس من 0 لـ 100، وأي حاجة تانية (سالب، كسور، كلام، 101...) بتترفض.
+    وعلامة الشحن 0 أو 1 بس.
+  - الطلب محدود في الحجم (2 كيلوبايت) وفي الوقت (3 ثواني)، ومفيش أي polling: البرنامج نايم
+    لحد ما الموبايل يبعت.
+  - الرمز مش بيتكتب في التشخيص (Copy diagnostics) ولا في أي لوج.

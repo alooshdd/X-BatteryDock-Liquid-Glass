@@ -1,0 +1,5 @@
+﻿# BatteryDock's optical glass
+Reference: [zerowing's Liquid Glass](https://github.com/MuhammadaliMS/liquid-glass) (MIT). This is a separately implemented native approximation, not a bundle or port of its JavaScript or GLSL shader.
+- The reference draws its own image/video/aurora to a WebGL texture, creates a frosted copy, and ray-traces curved glass before layering real DOM controls above it.
+- BatteryDock takes one local, bounded backdrop sample for a popup and a neighbouring strip of desktop before showing its rail. The native renderer resamples the rounded bevel, separates RGB slightly near its rim, and lightly magnifies the face. Blur, tinted scrims and native type/controls preserve readable text.
+- The rail keeps its cursor glint and animation; panels use the Windows animation preference. It is not a live ray-traced view of content behind the desktop and does not request microphone access. No project JS/web code is executed or installed.
